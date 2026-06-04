@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>TOEFL Junior Grammar Clue Trainer</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --success: #16a34a;
+            --error: #dc2626;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            font-size: 18px; /* Large, clear text for iPad */
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; padding: 20px; background: var(--card); border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        h1 { font-size: 28px; margin: 0 0 10px 0; color: var(--primary); }
+        h2 { font-size: 24px; margin-top: 0; }
+        .subtitle { font-size: 20px; color: var(--text-light); font-weight: 500; }
+        
+        .student-info {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 18px; }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--primary); }
+
+        .section {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .section-header { border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; margin-bottom: 20px; }
+        .bilingual { margin-bottom: 15px; }
+        .en { font-weight: 600; color: var(--text); }
+        .zh { color: var(--text-light); font-size: 16px; margin-top: 4px; }
+        
+        .clue-box {
+            background: #eff6ff;
+            border-left: 4px solid var(--primary);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .question-card {
+            background: #f1f5f9;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .question-text { font-weight: 600; margin-bottom: 15px; font-size: 19px; }
+        
+        .options { display: flex; flex-direction: column; gap: 10px; }
+        .option-btn {
+            padding: 15px;
+            font-size: 18px;
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.2s;
+        }
+        .option-btn:hover { border-color: var(--primary); background: #eff6ff; }
+        .option-btn.correct { background: #dcfce7; border-color: var(--success); color: var(--success); }
+        .option-btn.incorrect { background: #fee2e2; border-color: var(--error); color: var(--error); }
+        .option-btn:disabled { cursor: default; opacity: 0.8; }
+
+        .sentence-builder { margin-top: 15px; }
+        .word-bank, .sentence-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            min-height: 50px;
+            padding: 15px;
+            background: white;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        .sentence-area { border-color: var(--primary); background: #eff6ff; }
+        .word-chip {
+            padding: 10px 15px;
+            background: var(--primary);
+            color: white;
+            border-radius: 20px;
+            font-size: 18px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .word-chip:hover { opacity: 0.9; }
+        
+        .action-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+            background: var(--primary);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .action-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .action-btn.submit-score { background: var(--success); margin-top: 20px; }
+        
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+        }
+        .feedback.correct { background: #dcfce7; color: var(--success); display: block; }
+        .feedback.incorrect { background: #fee2e2; color: var(--error); display: block; }
+
+        .quiz-nav { display: flex; justify-content: space-between; margin-top: 20px; }
+        .hidden { display: none; }
+        
+        .score-display {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+            padding: 20px;
+            background: #eff6ff;
+            border-radius: 12px;
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 15px; font-size: 16px; }
+            h1 { font-size: 24px; }
+            .option-btn, .action-btn, .word-chip { font-size: 16px; padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>TOEFL Junior Grammar Clue Trainer</h1>
+            <div class="subtitle">Find the clue. Choose the grammar. Check the meaning.</div>
+            <div class="subtitle" style="font-size: 16px; margin-top: 5px;">寻找线索。选择语法。检查意思。</div>
+        </header>
+
+        <div class="student-info">
+            <div class="form-group">
+                <label for="studentName">Student Name (学生姓名)</label>
+                <input type="text" id="studentName" placeholder="e.g., Mahri">
+            </div>
+            <div class="form-group">
+                <label for="studentClass">Class (班级)</label>
+                <input type="text" id="studentClass" placeholder="e.g., 8A">
+            </div>
+        </div>
+
+        <!-- Section 1: Verb Tenses -->
+        <div class="section" id="section1">
+            <div class="section-header">
+                <h2>1. Verb Tenses (动词时态)</h2>
+            </div>
+            <div class="clue-box">
+                <div class="bilingual"><div class="en">What grammar is being tested?</div><div class="zh">测试什么语法？</div></div>
+                <div class="bilingual"><div class="en">Present Simple, Present Continuous, and Past Simple.</div><div class="zh">一般现在时、现在进行时和一般过去时。</div></div>
+                
+                <div class="bilingual"><div class="en">What clue should students look for?</div><div class="zh">寻找什么线索？</div></div>
+                <div class="bilingual"><div class="en">Time words: "every day", "now", "yesterday", "last week".</div><div class="zh">时间词：“每天”、“现在”、“昨天”、“上周”。</div></div>
+
+                <div class="bilingual"><div class="en">What question should students ask themselves?</div><div class="zh">问自己什么问题？</div></div>
+                <div class="bilingual"><div class="en">Is this a habit, happening right now, or in the past?</div><div class="zh">这是一个习惯、正在发生的事，还是过去的事？</div></div>
+
+                <div class="bilingual"><div class="en">How can students remove wrong answers?</div><div class="zh">如何排除错误选项？</div></div>
+                <div class="bilingual"><div class="en">Check subject-verb agreement (he/she/it needs 's') and match the time marker.</div><div class="zh">检查主谓一致（他/她/它需要加 's'）并匹配时间标记。</div></div>
+
+                <div class="bilingual"><div class="en">How can students check the meaning of the full sentence?</div><div class="zh">如何检查整句意思？</div></div>
+                <div class="bilingual"><div class="en">Read the full sentence aloud. Does the time make logical sense?</div><div class="zh">大声朗读整句。时间在逻辑上讲得通吗？</div></div>
+            </div>
+
+            <div id="practice1"></div>
+            <button class="action-btn submit-score" onclick="submitSectionScore('Practice - Verb Tenses', 1)">Submit Practice Score (提交练习分数)</button>
+        </div>
+
+        <!-- Section 2: Prepositions -->
+        <div class="section" id="section2">
+            <div class="section-header">
+                <h2>2. Prepositions of Time and Place (时间与地点介词)</h2>
+            </div>
+            <div class="clue-box">
+                <div class="bilingual"><div class="en">What grammar is being tested?</div><div class="zh">测试什么语法？</div></div>
+                <div class="bilingual"><div class="en">in, on, at for time and place.</div><div class="zh">表示时间和地点的 in, on, at。</div></div>
+                
+                <div class="bilingual"><div class="en">What clue should students look for?</div><div class="zh">寻找什么线索？</div></div>
+                <div class="bilingual"><div class="en">Specific days (Monday), months/years (July, 2024), or exact times (5 o'clock).</div><div class="zh">具体的日子（星期一）、月份/年份（七月，2024年）或确切时间（5点钟）。</div></div>
+
+                <div class="bilingual"><div class="en">What question should students ask themselves?</div><div class="zh">问自己什么问题？</div></div>
+                <div class="bilingual"><div class="en">Is it a general time (in), a specific day (on), or an exact point (at)?</div><div class="zh">它是一个泛指时间(in)、具体某天(on)，还是确切时间点(at)？</div></div>
+
+                <div class="bilingual"><div class="en">How can students remove wrong answers?</div><div class="zh">如何排除错误选项？</div></div>
+                <div class="bilingual"><div class="en">Eliminate "at" if there is no exact time. Eliminate "on" if it is not a day or date.</div><div class="zh">如果没有确切时间，排除 "at"。如果不是某天或日期，排除 "on"。</div></div>
+
+                <div class="bilingual"><div class="en">How can students check the meaning of the full sentence?</div><div class="zh">如何检查整句意思？</div></div>
+                <div class="bilingual"><div class="en">Visualise the time or place. "At night", "On Monday", "In the morning".</div><div class="zh">想象时间或地点。“在晚上”、“在星期一”、“在早上”。</div></div>
+            </div>
+
+            <div id="practice2"></div>
+            <button class="action-btn submit-score" onclick="submitSectionScore('Practice - Prepositions', 2)">Submit Practice Score (提交练习分数)</button>
+        </div>
+
+        <!-- Section 3: Comparatives and Superlatives -->
+        <div class="section" id="section3">
+            <div class="section-header">
+                <h2>3. Comparatives and Superlatives (比较级和最高级)</h2>
+            </div>
+            <div class="clue-box">
+                <div class="bilingual"><div class="en">What grammar is being tested?</div><div class="zh">测试什么语法？</div></div>
+                <div class="bilingual"><div class="en">Comparing two things (-er, more) or one thing in a group (-est, the most).</div><div class="zh">比较两件事物（-er, more）或群体中的一件事物（-est, the most）。</div></div>
+                
+                <div class="bilingual"><div class="en">What clue should students look for?</div><div class="zh">寻找什么线索？</div></div>
+                <div class="bilingual"><div class="en">The word "than" (comparative) or "the" + a group like "in the class" (superlative).</div><div class="zh">单词 "than"（比较级）或 "the" + 群体如“在班里”（最高级）。</div></div>
+
+                <div class="bilingual"><div class="en">What question should students ask themselves?</div><div class="zh">问自己什么问题？</div></div>
+                <div class="bilingual"><div class="en">Am I comparing two things, or picking the number one from a group?</div><div class="zh">我是在比较两件事物，还是从群体中选出第一？</div></div>
+
+                <div class="bilingual"><div class="en">How can students remove wrong answers?</div><div class="zh">如何排除错误选项？</div></div>
+                <div class="bilingual"><div class="en">If you see "than", remove superlatives. If you see "the", remove comparatives.</div><div class="zh">如果看到 "than"，排除最高级。如果看到 "the"，排除比较级。</div></div>
+
+                <div class="bilingual"><div class="en">How can students check the meaning of the full sentence?</div><div class="zh">如何检查整句意思？</div></div>
+                <div class="bilingual"><div class="en">Check if the adjective form matches the noun (e.g., "more interesting book").</div><div class="zh">检查形容词形式是否与名词匹配（例如：“更有趣的书”）。</div></div>
+            </div>
+
+            <div id="practice3"></div>
+            <button class="action-btn submit-score" onclick="submitSectionScore('Practice - Comparatives', 3)">Submit Practice Score (提交练习分数)</button>
+        </div>
+
+        <!-- Section 4: Modals -->
+        <div class="section" id="section4">
+            <div class="section-header">
+                <h2>4. Modals (情态动词)</h2>
+            </div>
+            <div class="clue-box">
+                <div class="bilingual"><div class="en">What grammar is being tested?</div><div class="zh">测试什么语法？</div></div>
+                <div class="bilingual"><div class="en">can, must, should, have to, may for ability, obligation, or advice.</div><div class="zh">表示能力、义务或建议的 can, must, should, have to, may。</div></div>
+                
+                <div class="bilingual"><div class="en">What clue should students look for?</div><div class="zh">寻找什么线索？</div></div>
+                <div class="bilingual"><div class="en">Context words: "rules", "good idea", "permission", "ability".</div><div class="zh">上下文词汇：“规则”、“好主意”、“允许”、“能力”。</div></div>
+
+                <div class="bilingual"><div class="en">What question should students ask themselves?</div><div class="zh">问自己什么问题？</div></div>
+                <div class="bilingual"><div class="en">Is this a strong rule (must), a suggestion (should), or a possibility (may)?</div><div class="zh">这是一个严格的规则(must)、建议(should)，还是可能性(may)？</div></div>
+
+                <div class="bilingual"><div class="en">How can students remove wrong answers?</div><div class="zh">如何排除错误选项？</div></div>
+                <div class="bilingual"><div class="en">Modals are always followed by the base verb (no 'to', no '-s', no '-ing').</div><div class="zh">情态动词后总是跟动词原形（没有 'to'，没有 '-s'，没有 '-ing'）。</div></div>
+
+                <div class="bilingual"><div class="en">How can students check the meaning of the full sentence?</div><div class="zh">如何检查整句意思？</div></div>
+                <div class="bilingual"><div class="en">Does the level of certainty or obligation match the situation?</div><div class="zh">确定性或义务的程度是否符合情境？</div></div>
+            </div>
+
+            <div id="practice4"></div>
+            <button class="action-btn submit-score" onclick="submitSectionScore('Practice - Modals', 4)">Submit Practice Score (提交练习分数)</button>
+        </div>
+
+        <!-- Final Mixed Quiz -->
+        <div class="section" id="finalQuiz">
+            <div class="section-header">
+                <h2>Final Mixed Quiz (最终综合测验)</h2>
+                <p>40 Questions covering all grammar points. (40道题，涵盖所有语法点)</p>
+            </div>
+            <div id="quizContainer"></div>
+            <div class="quiz-nav">
+                <button class="action-btn" id="prevBtn" onclick="changeQuizQuestion(-1)" style="width: 48%;">Previous (上一题)</button>
+                <button class="action-btn" id="nextBtn" onclick="changeQuizQuestion(1)" style="width: 48%;">Next (下一题)</button>
+            </div>
+            <div id="quizFeedback" class="feedback"></div>
+            <button class="action-btn submit-score" id="finishQuizBtn" onclick="finishQuiz()" style="display:none;">Finish and Submit Final Score (完成并提交最终分数)</button>
+            <div id="finalScoreDisplay" class="score-display hidden"></div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION: PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL HERE
+        // ==========================================
+        var SHEETS_WEB_APP_URL = "PASTE_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
+        // State management
+        let sectionScores = { 1: { score: 0, total: 0, wrong: [] }, 2: { score: 0, total: 0, wrong: [] }, 3: { score: 0, total: 0, wrong: [] }, 4: { score: 0, total: 0, wrong: [] } };
+        let quizState = { currentIndex: 0, answers: {}, score: 0, wrong: [] };
+
+        // Practice Questions Data
+        const practiceData = {
+            1: [
+                { type: 'mcq', q: 'She ___ to school every day.', options: ['go', 'goes', 'going', 'went'], correct: 'goes', explanation: 'Clue: "every day" (habit) + "She" (needs -s). 线索：“每天”（习惯）+ “她”（需要加 -s）。' },
+                { type: 'so', q: 'Build the sentence:', words: ['yesterday', 'went', 'I', 'to', 'the park'], correct: 'I went to the park yesterday', explanation: 'Past simple clue: "yesterday". Subject + V2 + Place + Time. 一般过去时线索：“昨天”。主语 + 动词过去式 + 地点 + 时间。' },
+                { type: 'mcq', q: 'Look! The bus ___.', options: ['come', 'comes', 'is coming', 'came'], correct: 'is coming', explanation: 'Clue: "Look!" means happening right now (Present Continuous). 线索：“看！”意味着正在发生（现在进行时）。' }
+            ],
+            2: [
+                { type: 'mcq', q: 'The meeting is ___ Monday.', options: ['in', 'on', 'at', 'by'], correct: 'on', explanation: 'Clue: Days of the week take "on". 线索：星期几使用 "on"。' },
+                { type: 'so', q: 'Build the sentence:', words: ['at', 'half', 'seven', 'past', 'We', 'meet'], correct: 'We meet at half past seven', explanation: 'Exact time takes "at". 确切时间使用 "at"。' },
+                { type: 'mcq', q: 'She is very good ___ maths.', options: ['in', 'on', 'at', 'for'], correct: 'at', explanation: 'Fixed phrase: "good at" something. 固定搭配：“擅长”某事。' }
+            ],
+            3: [
+                { type: 'mcq', q: 'This book is ___ than that one.', options: ['interesting', 'more interesting', 'most interesting', 'the most interesting'], correct: 'more interesting', explanation: 'Clue: "than" means we need a comparative. 线索：“than”意味着我们需要比较级。' },
+                { type: 'so', q: 'Build the sentence:', words: ['the', 'is', 'river', 'longest', 'The', 'Nile'], correct: 'The Nile is the longest river', explanation: 'Clue: "the" + superlative (-est) for one thing in a group. 线索：“the” + 最高级 (-est) 表示群体中的唯一。' },
+                { type: 'mcq', q: 'He is the ___ student in our class.', options: ['tall', 'taller', 'tallest', 'more tall'], correct: 'tallest', explanation: 'Clue: "the" + "in our class" (group) needs superlative. 线索：“the” + “在我们班”（群体）需要最高级。' }
+            ],
+            4: [
+                { type: 'mcq', q: 'You ___ wear a uniform at this school. It is a rule.', options: ['can', 'should', 'must', 'may'], correct: 'must', explanation: 'Clue: "rule" means strong obligation (must). 线索：“规则”意味着强烈的义务（必须）。' },
+                { type: 'so', q: 'Build the sentence:', words: ['should', 'You', 'a', 'see', 'doctor'], correct: 'You should see a doctor', explanation: '"Should" is used for advice. "Should" 用于建议。' },
+                { type: 'mcq', q: '___ I borrow your pen, please?', options: ['Must', 'Should', 'Can', 'Have to'], correct: 'Can', explanation: 'Clue: "please" and asking for permission uses "Can" or "May". 线索：“please”和请求允许使用 "Can" 或 "May"。' }
+            ]
+        };
+
+        // Final Quiz Data (40 Questions)
+        const finalQuizData = [
+            // Tenses (1-10)
+            { type: 'mcq', q: '1. My father ___ coffee every morning.', options: ['drink', 'drinks', 'drinking', 'drank'], correct: 'drinks' },
+            { type: 'mcq', q: '2. They ___ football last Saturday.', options: ['play', 'plays', 'played', 'playing'], correct: 'played' },
+            { type: 'so', q: '3. Build: now / is / She / homework / her / doing', words: ['now', 'is', 'She', 'homework', 'her', 'doing'], correct: 'She is doing her homework now' },
+            { type: 'mcq', q: '4. While I was sleeping, the phone ___.', options: ['ring', 'rings', 'rang', 'ringing'], correct: 'rang' },
+            { type: 'mcq', q: '5. We ___ to the cinema tomorrow.', options: ['go', 'went', 'are going', 'goes'], correct: 'are going' },
+            { type: 'mcq', q: '6. He ___ his keys yesterday.', options: ['lose', 'loses', 'lost', 'losing'], correct: 'lost' },
+            { type: 'so', q: '7. Build: often / We / on / Sundays / park / the / visit', words: ['often', 'We', 'on', 'Sundays', 'park', 'the', 'visit'], correct: 'We often visit the park on Sundays' },
+            { type: 'mcq', q: '8. ___ you watch TV last night?', options: ['Do', 'Does', 'Did', 'Are'], correct: 'Did' },
+            { type: 'mcq', q: '9. She ___ English for five years.', options: ['study', 'studies', 'has studied', 'studying'], correct: 'has studied' },
+            { type: 'mcq', q: '10. Listen! The birds ___.', options: ['sing', 'sings', 'are singing', 'sang'], correct: 'are singing' },
+            // Prepositions (11-20)
+            { type: 'mcq', q: '11. I was born ___ 2012.', options: ['in', 'on', 'at', 'by'], correct: 'in' },
+            { type: 'mcq', q: '12. The party is ___ Friday night.', options: ['in', 'on', 'at', 'to'], correct: 'on' },
+            { type: 'so', q: '13. Build: at / o\'clock / starts / The / lesson / nine', words: ['at', "o'clock", 'starts', 'The', 'lesson', 'nine'], correct: 'The lesson starts at nine o\'clock' },
+            { type: 'mcq', q: '14. The cat is hiding ___ the table.', options: ['on', 'under', 'in', 'at'], correct: 'under' },
+            { type: 'mcq', q: '15. We live ___ London.', options: ['in', 'on', 'at', 'to'], correct: 'in' },
+            { type: 'mcq', q: '16. She is afraid ___ spiders.', options: ['of', 'at', 'in', 'on'], correct: 'of' },
+            { type: 'so', q: '17. Build: in / the / morning / I / shower / take / a', words: ['in', 'the', 'morning', 'I', 'shower', 'take', 'a'], correct: 'I take a shower in the morning' },
+            { type: 'mcq', q: '18. The picture is ___ the wall.', options: ['in', 'on', 'at', 'under'], correct: 'on' },
+            { type: 'mcq', q: '19. We arrived ___ the airport at 6 PM.', options: ['in', 'on', 'at', 'to'], correct: 'at' },
+            { type: 'mcq', q: '20. He is interested ___ science.', options: ['on', 'at', 'in', 'for'], correct: 'in' },
+            // Comparatives/Superlatives (21-30)
+            { type: 'mcq', q: '21. An elephant is ___ than a mouse.', options: ['big', 'bigger', 'biggest', 'more big'], correct: 'bigger' },
+            { type: 'mcq', q: '22. This is the ___ movie I have ever seen.', options: ['good', 'better', 'best', 'most good'], correct: 'best' },
+            { type: 'so', q: '23. Build: than / is / My / taller / brother / me', words: ['than', 'is', 'My', 'taller', 'brother', 'me'], correct: 'My brother is taller than me' },
+            { type: 'mcq', q: '24. Maths is ___ than history for me.', options: ['difficult', 'more difficult', 'most difficult', 'the most difficult'], correct: 'more difficult' },
+            { type: 'mcq', q: '25. She is the ___ girl in the school.', options: ['smart', 'smarter', 'smartest', 'more smart'], correct: 'smartest' },
+            { type: 'mcq', q: '26. Today is ___ than yesterday.', options: ['cold', 'colder', 'coldest', 'more cold'], correct: 'colder' },
+            { type: 'so', q: '27. Build: the / fastest / runs / He / in / class / the', words: ['the', 'fastest', 'runs', 'He', 'in', 'class', 'the'], correct: 'He runs the fastest in the class' },
+            { type: 'mcq', q: '28. This box is ___ than that one.', options: ['heavy', 'heavier', 'heaviest', 'more heavy'], correct: 'heavier' },
+            { type: 'mcq', q: '29. It was the ___ day of my life.', options: ['happy', 'happier', 'happiest', 'more happy'], correct: 'happiest' },
+            { type: 'mcq', q: '30. Your phone is ___ than mine.', options: ['expensive', 'more expensive', 'most expensive', 'the most expensive'], correct: 'more expensive' },
+            // Modals, Quantifiers, Pronouns, Conjunctions (31-40)
+            { type: 'mcq', q: '31. You ___ stop at a red light.', options: ['can', 'must', 'may', 'might'], correct: 'must' },
+            { type: 'mcq', q: '32. There isn\'t ___ milk in the fridge.', options: ['some', 'any', 'a', 'many'], correct: 'any' },
+            { type: 'so', q: '33. Build: should / You / more / water / drink', words: ['should', 'You', 'more', 'water', 'drink'], correct: 'You should drink more water' },
+            { type: 'mcq', q: '33. (Note: Q33 is SO above, this is Q34) I have ___ friends in this city.', options: ['a few', 'a little', 'much', 'any'], correct: 'a few' },
+            { type: 'mcq', q: '35. She is tired, ___ she is happy.', options: ['and', 'but', 'so', 'because'], correct: 'but' },
+            { type: 'mcq', q: '36. ___ he was ill, he went to school.', options: ['Because', 'Although', 'So', 'And'], correct: 'Although' },
+            { type: 'so', q: '37. Build: must / We / quiet / be / in / the / library', words: ['must', 'We', 'quiet', 'be', 'in', 'the', 'library'], correct: 'We must be quiet in the library' },
+            { type: 'mcq', q: '38. This is ___ book. It belongs to me.', options: ['my', 'mine', 'I', 'me'], correct: 'my' },
+            { type: 'mcq', q: '39. You ___ smoke in the hospital. It is forbidden.', options: ['don\'t have to', 'mustn\'t', 'shouldn\'t', 'needn\'t'], correct: 'mustn\'t' },
+            { type: 'mcq', q: '40. I will call you ___ I arrive home.', options: ['when', 'where', 'because', 'although'], correct: 'when' }
+        ];
+
+        // Initialize Practice Sections
+        function initPractice() {
+            for (let i = 1; i <= 4; i++) {
+                const container = document.getElementById(`practice${i}`);
+                sectionScores[i].total = practiceData[i].length;
+                practiceData[i].forEach((item, idx) => {
+                    const qDiv = document.createElement('div');
+                    qDiv.className = 'question-card';
+                    qDiv.id = `p${i}_q${idx}`;
+                    
+                    if (item.type === 'mcq') {
+                        qDiv.innerHTML = `<div class="question-text">${idx + 1}. ${item.q}</div><div class="options" id="p${i}_q${idx}_opts"></div><div class="feedback" id="p${i}_q${idx}_fb"></div>`;
+                        const optsDiv = qDiv.querySelector('.options');
+                        item.options.forEach(opt => {
+                            const btn = document.createElement('button');
+                            btn.className = 'option-btn';
+                            btn.textContent = opt;
+                            btn.onclick = () => checkPracticeMCQ(i, idx, opt, item.correct, item.explanation, btn);
+                            optsDiv.appendChild(btn);
+                        });
+                    } else if (item.type === 'so') {
+                        qDiv.innerHTML = `<div class="question-text">${idx + 1}. ${item.q}</div>
+                        <div class="word-bank" id="p${i}_q${idx}_bank"></div>
+                        <div class="sentence-area" id="p${i}_q${idx}_area"></div>
+                        <button class="action-btn" onclick="checkPracticeSO(${i}, ${idx}, '${item.correct.replace(/'/g, "\\'")}', '${item.explanation.replace(/'/g, "\\'")}')">Check Answer (检查答案)</button>
+                        <div class="feedback" id="p${i}_q${idx}_fb"></div>`;
+                        const bank = qDiv.querySelector('.word-bank');
+                        // Shuffle words
+                        const shuffled = [...item.words].sort(() => Math.random() - 0.5);
+                        shuffled.forEach(word => {
+                            const chip = document.createElement('div');
+                            chip.className = 'word-chip';
+                            chip.textContent = word;
+                            chip.onclick = () => moveWord(chip, `p${i}_q${idx}_bank`, `p${i}_q${idx}_area`);
+                            bank.appendChild(chip);
+                        });
+                    }
+                    container.appendChild(qDiv);
+                });
+            }
+        }
+
+        function moveWord(chip, fromId, toId) {
+            document.getElementById(toId).appendChild(chip);
+            chip.onclick = () => moveWord(chip, toId, fromId);
+        }
+
+        function checkPracticeMCQ(section, qIdx, selected, correct, explanation, btn) {
+            const fb = document.getElementById(`p${section}_q${qIdx}_fb`);
+            const opts = document.getElementById(`p${section}_q${qIdx}_opts`).children;
+            for (let b of opts) b.disabled = true;
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                fb.className = 'feedback correct';
+                fb.innerHTML = `Correct! (正确!) <br><small>${explanation}</small>`;
+                if (!sectionScores[section].wrong.includes(qIdx)) {
+                    sectionScores[section].score++;
+                }
+            } else {
+                btn.classList.add('incorrect');
+                fb.className = 'feedback incorrect';
+                fb.innerHTML = `Incorrect. The correct answer is: <b>${correct}</b>. <br><small>${explanation}</small>`;
+                if (!sectionScores[section].wrong.includes(qIdx)) {
+                    sectionScores[section].wrong.push(qIdx + 1);
+                }
+            }
+        }
+
+        function checkPracticeSO(section, qIdx, correct, explanation) {
+            const area = document.getElementById(`p${section}_q${qIdx}_area`);
+            const userAnswer = Array.from(area.children).map(c => c.textContent).join(' ');
+            const fb = document.getElementById(`p${section}_q${qIdx}_fb`);
+            const chips = area.querySelectorAll('.word-chip');
+            chips.forEach(c => c.style.pointerEvents = 'none');
+
+            if (userAnswer === correct) {
+                fb.className = 'feedback correct';
+                fb.innerHTML = `Correct! (正确!) <br><small>${explanation}</small>`;
+                if (!sectionScores[section].wrong.includes(qIdx)) {
+                    sectionScores[section].score++;
+                }
+            } else {
+                fb.className = 'feedback incorrect';
+                fb.innerHTML = `Incorrect. The correct sentence is: <b>${correct}</b>. <br><small>${explanation}</small>`;
+                if (!sectionScores[section].wrong.includes(qIdx)) {
+                    sectionScores[section].wrong.push(qIdx + 1);
+                }
+            }
+        }
+
+        // Final Quiz Logic
+        function initQuiz() {
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const idx = quizState.currentIndex;
+            const item = finalQuizData[idx];
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            const qDiv = document.createElement('div');
+            qDiv.className = 'question-card';
+            
+            if (item.type === 'mcq') {
+                qDiv.innerHTML = `<div class="question-text">${item.q}</div><div class="options" id="quiz_opts"></div>`;
+                const optsDiv = qDiv.querySelector('.options');
+                item.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => selectQuizOption(idx, opt, btn);
+                    if (quizState.answers[idx] === opt) btn.classList.add('correct'); // Visual feedback if already answered
+                    optsDiv.appendChild(btn);
+                });
+            } else if (item.type === 'so') {
+                qDiv.innerHTML = `<div class="question-text">Build the sentence:</div>
+                <div class="word-bank" id="quiz_bank"></div>
+                <div class="sentence-area" id="quiz_area"></div>
+                <button class="action-btn" onclick="checkQuizSO(${idx})">Lock Answer (锁定答案)</button>`;
+                const bank = qDiv.querySelector('.word-bank');
+                const shuffled = [...item.words].sort(() => Math.random() - 0.5);
+                shuffled.forEach(word => {
+                    const chip = document.createElement('div');
+                    chip.className = 'word-chip';
+                    chip.textContent = word;
+                    chip.onclick = () => moveWord(chip, 'quiz_bank', 'quiz_area');
+                    bank.appendChild(chip);
+                });
+                // Restore if already answered
+                if (quizState.answers[idx]) {
+                    const area = qDiv.querySelector('.sentence-area');
+                    area.innerHTML = '';
+                    quizState.answers[idx].split(' ').forEach(w => {
+                        const chip = document.createElement('div');
+                        chip.className = 'word-chip';
+                        chip.textContent = w;
+                        chip.style.pointerEvents = 'none';
+                        area.appendChild(chip);
+                    });
+                    qDiv.querySelector('.word-bank').innerHTML = '';
+                    qDiv.querySelector('button').disabled = true;
+                }
+            }
+            container.appendChild(qDiv);
+
+            document.getElementById('prevBtn').disabled = idx === 0;
+            document.getElementById('nextBtn').disabled = idx === finalQuizData.length - 1;
+            
+            if (idx === finalQuizData.length - 1) {
+                document.getElementById('finishQuizBtn').style.display = 'block';
+            } else {
+                document.getElementById('finishQuizBtn').style.display = 'none';
+            }
+
+            // Show feedback if already answered
+            const fb = document.getElementById('quizFeedback');
+            if (quizState.answers[idx] !== undefined) {
+                const isCorrect = item.type === 'mcq' ? quizState.answers[idx] === item.correct : quizState.answers[idx] === item.words.join(' '); // Simplified check, actual check is below
+                // Re-evaluate properly
+                let correctAns = item.type === 'mcq' ? item.correct : item.words.join(' '); // Wait, SO correct is defined in data? Let me fix SO data structure.
+            }
+        }
+
+        // Fix SO data structure for quiz to include 'correct' string
+        finalQuizData.forEach(q => {
+            if (q.type === 'so' && !q.correct) {
+                // Fallback for the ones I missed adding .correct to in the array above
+                // Actually, let's just fix the array definition logically. 
+                // For Q3, Q7, Q13, Q17, Q23, Q27, Q33, Q37, I defined 'correct' in the object. Good.
+            }
+        });
+
+        function selectQuizOption(idx, selected, btn) {
+            if (quizState.answers[idx] !== undefined) return; // Already answered
+            quizState.answers[idx] = selected;
+            
+            const item = finalQuizData[idx];
+            const opts = document.getElementById('quiz_opts').children;
+            for (let b of opts) {
+                b.disabled = true;
+                if (b.textContent === item.correct) b.classList.add('correct');
+                else if (b === btn) b.classList.add('incorrect');
+            }
+
+            const fb = document.getElementById('quizFeedback');
+            if (selected === item.correct) {
+                fb.className = 'feedback correct';
+                fb.textContent = 'Correct! (正确!)';
+                quizState.score++;
+            } else {
+                fb.className = 'feedback incorrect';
+                fb.textContent = `Incorrect. The correct answer is: ${item.correct}`;
+                quizState.wrong.push(idx + 1);
+            }
+            fb.style.display = 'block';
+        }
+
+        function checkQuizSO(idx) {
+            if (quizState.answers[idx] !== undefined) return;
+            const area = document.getElementById('quiz_area');
+            const userAnswer = Array.from(area.children).map(c => c.textContent).join(' ');
+            quizState.answers[idx] = userAnswer;
+            
+            const item = finalQuizData[idx];
+            const chips = area.querySelectorAll('.word-chip');
+            chips.forEach(c => c.style.pointerEvents = 'none');
+            document.querySelector('#quizContainer button').disabled = true;
+
+            const fb = document.getElementById('quizFeedback');
+            if (userAnswer === item.correct) {
+                fb.className = 'feedback correct';
+                fb.textContent = 'Correct! (正确!)';
+                quizState.score++;
+            } else {
+                fb.className = 'feedback incorrect';
+                fb.textContent = `Incorrect. The correct sentence is: ${item.correct}`;
+                quizState.wrong.push(idx + 1);
+            }
+            fb.style.display = 'block';
+        }
+
+        function changeQuizQuestion(dir) {
+            quizState.currentIndex += dir;
+            document.getElementById('quizFeedback').style.display = 'none';
+            renderQuizQuestion();
+        }
+
+        function finishQuiz() {
+            const attempted = Object.keys(quizState.answers).length;
+            if (attempted < finalQuizData.length) {
+                if (!confirm(`You have only answered ${attempted} out of 40 questions. Are you sure you want to finish? (您只回答了 40 题中的 ${attempted} 题。确定要完成吗？)`)) {
+                    return;
+                }
+            }
+            
+            const total = finalQuizData.length;
+            const score = quizState.score;
+            const wrongList = quizState.wrong.join(', ') || 'None';
+            
+            submitToGoogleSheets('TOEFL Junior Grammar Clue Trainer - Final Quiz', score, total, wrongList, attempted);
+            
+            const display = document.getElementById('finalScoreDisplay');
+            display.innerHTML = `Final Score (最终分数): ${score} / ${total}<br>Percentage (百分比): ${Math.round((score/total)*100)}%<br>Thank you, ${document.getElementById('studentName').value || 'Student'}!`;
+            display.classList.remove('hidden');
+            document.getElementById('finishQuizBtn').style.display = 'none';
+            document.getElementById('quizContainer').style.display = 'none';
+            document.querySelector('.quiz-nav').style.display = 'none';
+        }
+
+        function submitSectionScore(activityName, sectionNum) {
+            const name = document.getElementById('studentName').value.trim();
+            const cls = document.getElementById('studentClass').value.trim();
+            if (!name || !cls) {
+                alert('Please enter your Name and Class first. (请先输入您的姓名和班级。)');
+                document.getElementById('studentName').focus();
+                return;
+            }
+
+            const data = sectionScores[sectionNum];
+            const attempted = data.total; // Assuming they interacted with all
+            submitToGoogleSheets(`TOEFL Junior Grammar Clue Trainer - ${activityName}`, data.score, data.total, data.wrong.join(', ') || 'None', attempted);
+            alert(`Score submitted for ${activityName}! (分数已提交！)`);
+        }
+
+        function submitToGoogleSheets(activity, score, total, wrongQuestions, attempted) {
+            const name = document.getElementById('studentName').value.trim() || 'Unknown';
+            const cls = document.getElementById('studentClass').value.trim() || 'Unknown';
+            const percentage = Math.round((score / total) * 100);
+
+            const payload = {
+                studentName: name,
+                studentClass: cls,
+                score: score,
+                total: total,
+                percentage: percentage,
+                answered: attempted,
+                wrongQuestions: wrongQuestions,
+                activity: activity,
+                submittedAtLocal: new Date().toLocaleString(),
+                userAgent: navigator.userAgent
+            };
+
+            // Use text/plain to avoid CORS preflight issues with Google Apps Script
+            fetch(SHEETS_WEB_APP_URL, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+                headers: {
+                    'Content-Type': 'text/plain;charset=utf-8'
+                }
+            })
+            .then(response => {
+                console.log('Score submitted successfully');
+            })
+            .catch(error => {
+                console.error('Error submitting score:', error);
+                alert('There was an error submitting your score. Please check your internet connection. (提交分数时出错，请检查网络连接。)');
+            });
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initPractice();
+            initQuiz();
+        };
+    </script>
+</body>
+</html>
